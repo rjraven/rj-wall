@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   RJ's Wall — 2008 Facebook layout, painted in sketchy watercolor
+   (same style family as RJ's Tic-Tac-Toe)
+   ------------------------------------------------------------------ */
+:root {
+  --radius: 0.5rem;
+
+  --paper: #fbf6ec;
+  --ink: #34302b;
+  --graphite: #5b544b;
+
+  /* Facebook-blue pigment family */
+  --fb-blue: #3b5998;
+  --fb-blue-ink: #2b4680;
+  --fb-blue-light: #8fa6d4;
+  --fb-wash: #c9d6ef;
+
+  --sun: #ffd36b;
+  --mango: #f39a1f;
+  --sea: #3f9fb0;
+
+  /* shadcn tokens */
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: transparent;
+  --card-foreground: var(--ink);
+  --primary: var(--fb-blue);
+  --primary-foreground: #ffffff;
+  --secondary: #eef2fa;
+  --secondary-foreground: var(--ink);
+  --muted: #f1e9d9;
+  --muted-foreground: #776e62;
+  --accent: #eef2fa;
+  --accent-foreground: var(--ink);
+  --destructive: #c2410c;
+  --border: #d9ccb6;
+  --input: var(--graphite);
+  --ring: var(--fb-blue);
+}
+
+@theme inline {
+  --font-sans: "Patrick Hand", "Segoe Print", ui-rounded, system-ui, sans-serif;
+  --font-hand: "Caveat Variable", "Segoe Script", cursive;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-graphite: var(--graphite);
+  --color-fb-blue: var(--fb-blue);
+  --color-fb-blue-ink: var(--fb-blue-ink);
+  --color-fb-blue-light: var(--fb-blue-light);
+  --color-fb-wash: var(--fb-wash);
+  --color-sun: var(--sun);
+  --color-mango: var(--mango);
+  --color-sea: var(--sea);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    color-scheme: light;
+  }
+  body {
+    @apply bg-paper text-ink font-sans;
+    font-size: 17px;
+    line-height: 1.45;
+  }
+  /* paper grain over everything (very light) */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+    opacity: 0.3;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.38  0 0 0 0 0.28  0 0 0 0.35 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+}
+
+@utility font-hand {
+  font-family: var(--font-hand);
+}
+
+/* Clean, straight outlines in pencil grey (kept the old names so markup stays simple) */
+@utility sketch-border {
+  border: 1.5px solid var(--graphite);
+  border-radius: 10px;
+}
+@utility sketch-border-alt {
+  border: 1.5px solid var(--graphite);
+  border-radius: 10px;
+}
+@utility sketch-border-thin {
+  border: 1px solid #a99f91;
+  border-radius: 6px;
+}
+
+@utility sketch-focus {
+  outline: none;
+  &:focus-visible {
+    outline: 2px dashed var(--fb-blue);
+    outline-offset: 3px;
+  }
+}
+
+/* new post: a soft yellow wash that fades out */
+@keyframes post-in {
+  from { background-color: rgb(255 211 107 / 0.45); }
+  to { background-color: transparent; }
+}
+@keyframes paint-in {
+  from { opacity: 0; transform: translateY(-4px); filter: blur(2px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.animate-post-in { animation: post-in 2.4s ease-out, paint-in 400ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-post-in { animation: none; }
+}
