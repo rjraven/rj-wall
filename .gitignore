@@ -46,3 +46,9 @@ next-env.d.ts
 # supabase cli
 supabase/.temp
 supabase/.branches
+
+.vercel
+.env*
+
+# keep the empty example file (must come after .env*)
+!.env.example

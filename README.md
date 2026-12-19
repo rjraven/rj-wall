@@ -86,7 +86,11 @@ screenshots/                01-empty-box, 02-posted-message, 03-live-feed, 04-ph
 | --- | --- | --- |
 | ![Empty box](screenshots/01-empty-box.png) | ![Live feed](screenshots/03-live-feed.png) | ![Photo post](screenshots/04-photo-post.png) |
 
-**Photo credit:** the photo in the photo-post screenshot is [“View of Malubog Lake in Toledo”](https://commons.wikimedia.org/wiki/File:View_of_Malubog_Lake_in_Toledo.jpg) by Jomarliponphoto, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), via Wikimedia Commons. The profile photo is my own.
+**Photo credits:** the Toledo City photos posted on the live wall (and shown in the screenshots) are from Wikimedia Commons:
+- [“View of Malubog Lake in Toledo”](https://commons.wikimedia.org/wiki/File:View_of_Malubog_Lake_in_Toledo.jpg) by Jomarliponphoto, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- [“Tañon Strait from Toledo City Boulevard”](https://commons.wikimedia.org/wiki/File:TanonStraitFromToledoCityBoulevard.JPG) by Oliver Nunez Jr., [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+
+The profile photo is my own.
 
 ---
 

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type K
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { PaintAvatar, PencilLine, Wash } from "@/components/watercolor";
+import { PaintAvatar, PencilLine } from "@/components/watercolor";
 import { PHOTO_BUCKET, SUPABASE_URL, getSupabase } from "@/lib/supabase";
 import {
   DEFAULT_AUTHOR,
@@ -214,31 +214,20 @@ export function Wall() {
 
   return (
     <section aria-labelledby="wall-heading" className="min-w-0">
-      <div className="flex items-end justify-between">
-        <h2 id="wall-heading" className="relative isolate px-2 font-hand text-[40px] leading-none font-bold text-ink">
-          <Wash color="#8fa6d4" opacity={0.5} shape={2} className="absolute -inset-x-1 bottom-0 -z-10 h-[50%] w-[calc(100%+0.5rem)]" />
-          Wall
-        </h2>
-        {supabase && (
-          <span className="mb-1 flex items-center gap-1.5 text-[15px] text-muted-foreground" aria-live="polite">
-            <span aria-hidden className="relative inline-block size-3">
-              <Wash color={live ? "#4caf50" : "#b9b0a3"} opacity={0.85} grain className="absolute inset-0 size-full" />
-            </span>
-            {live ? "Live" : "Connecting…"}
-          </span>
-        )}
-      </div>
-      <PencilLine className="mt-1" />
+      {/* The visible "Wall" label lives in the profile column (as in the brief); this one is for screen readers. */}
+      <h2 id="wall-heading" className="sr-only">
+        Wall
+      </h2>
 
       {!supabase && (
-        <p role="alert" className="sketch-border-thin! mt-4 bg-[#fff4cc]/70 p-3 text-[16px]">
+        <p role="alert" className="sketch-border-thin! mb-4 bg-[#fff4cc]/70 p-3 text-[16px]">
           The wall is not connected to Supabase yet. Double-click <b>2-supabase.bat</b> to set it up, then restart the
           app.
         </p>
       )}
 
       {/* ---------- composer ---------- */}
-      <form onSubmit={share} className="sketch-border! mt-4 bg-white/50 p-4" aria-label="Write on the wall">
+      <form onSubmit={share} className="sketch-border! bg-white/60 p-3 sm:p-4" aria-label="Write on the wall">
         <label htmlFor={ids.msg} className="sr-only">
           What&apos;s on your mind?
         </label>
@@ -255,16 +244,26 @@ export function Wall() {
           aria-describedby={ids.count}
           aria-invalid={left < 0}
           rows={3}
-          className="sketch-border-thin! min-h-[84px] resize-y bg-white/70 px-3 py-2 text-[18px] leading-snug shadow-none placeholder:text-[#9a9083] focus-visible:border-fb-blue focus-visible:ring-0 md:text-[18px]"
+          className="sketch-border-thin! min-h-[84px] resize-y bg-white/80 px-3 py-2 text-[18px] leading-snug shadow-none placeholder:text-[#9a9083] focus-visible:border-fb-blue focus-visible:ring-0 md:text-[18px]"
         />
+        <p
+          id={ids.count}
+          aria-live="polite"
+          className={cn(
+            "mt-1 text-right text-[15px] tabular-nums",
+            left < 0 ? "font-bold text-destructive" : "text-muted-foreground",
+          )}
+        >
+          {left} {Math.abs(left) === 1 ? "character" : "characters"} remaining
+        </p>
 
         {photoPreview && (
-          <div className="mt-3 flex items-start gap-3">
+          <div className="mt-2 flex items-start gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element -- local preview of the chosen file */}
             <img
               src={photoPreview}
               alt="Selected photo preview"
-              className="max-h-28 max-w-40 border-4 border-white object-contain shadow-[0_1px_3px_rgba(0,0,0,0.25)]"
+              className="max-h-28 max-w-40 rounded-md border-4 border-white object-contain shadow-[0_1px_3px_rgba(0,0,0,0.25)]"
             />
             <button
               type="button"
@@ -276,9 +275,9 @@ export function Wall() {
           </div>
         )}
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-3">
-          <div className="flex items-center gap-2">
-            <label htmlFor={ids.name} className="text-[16px] text-muted-foreground">
+        <div className="mt-2 grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2.5 sm:flex sm:flex-wrap">
+          <div className="col-span-2 flex items-center gap-2 sm:col-span-1">
+            <label htmlFor={ids.name} className="shrink-0 text-[16px] text-muted-foreground">
               Your name
             </label>
             <Input
@@ -292,7 +291,7 @@ export function Wall() {
                 saveName(n);
               }}
               autoComplete="nickname"
-              className="sketch-border-thin! h-9 w-36 bg-white/70 px-2.5 text-[17px] shadow-none focus-visible:border-fb-blue focus-visible:ring-0 md:text-[17px]"
+              className="sketch-border-thin! h-10 w-full bg-white/80 px-2.5 text-[17px] shadow-none focus-visible:border-fb-blue focus-visible:ring-0 sm:w-40 md:text-[17px]"
             />
           </div>
 
@@ -309,7 +308,7 @@ export function Wall() {
             type="button"
             variant="ghost"
             onClick={() => fileRef.current?.click()}
-            className="sketch-border-thin! sketch-focus h-9 bg-white/60 px-3 text-[16px] font-normal text-fb-blue-ink shadow-none hover:bg-fb-wash/40 focus-visible:ring-0"
+            className="sketch-border-thin! sketch-focus h-10 justify-self-start bg-white/70 px-3 text-[16px] font-normal text-fb-blue-ink shadow-none hover:bg-fb-wash/40 focus-visible:ring-0"
             aria-describedby={ids.photo + "-hint"}
           >
             📷 {photo ? "Change photo" : "Add photo"}
@@ -318,34 +317,33 @@ export function Wall() {
             Optional. JPG, PNG, GIF or WebP, up to 5 MB.
           </span>
 
-          <span className="ml-auto flex items-center gap-4">
-            <span
-              id={ids.count}
-              aria-live="polite"
-              className={cn("text-[16px] tabular-nums", left < 0 ? "font-bold text-destructive" : "text-muted-foreground")}
-            >
-              {left} {Math.abs(left) === 1 ? "character" : "characters"} remaining
-            </span>
-            <Button
-              type="submit"
-              disabled={!canShare}
-              className="sketch-border! sketch-focus h-auto border-fb-blue-ink! bg-fb-blue px-6 py-0.5 font-hand text-[26px] font-bold text-white shadow-none hover:bg-fb-blue-ink focus-visible:ring-0 disabled:opacity-45"
-            >
-              {sharing ? "Sharing…" : "Share"}
-            </Button>
-          </span>
+          <Button
+            type="submit"
+            disabled={!canShare}
+            className="sketch-border! sketch-focus h-10 justify-self-end border-fb-blue-ink! bg-fb-blue px-7 font-hand text-[24px] font-bold text-white shadow-none hover:bg-fb-blue-ink focus-visible:ring-0 disabled:opacity-45 sm:ml-auto"
+          >
+            {sharing ? "Sharing…" : "Share"}
+          </Button>
         </div>
 
-        <p
-          role={status.kind === "error" ? "alert" : "status"}
-          className={cn("min-h-[22px] pt-1 text-[15px]", status.kind === "error" ? "text-destructive" : "text-[#3c763d]")}
-        >
-          {status.kind === "idle" ? "" : status.text}
-        </p>
+        {status.kind !== "idle" && (
+          <p
+            role={status.kind === "error" ? "alert" : "status"}
+            className={cn("pt-2 text-[15px]", status.kind === "error" ? "text-destructive" : "text-[#3c763d]")}
+          >
+            {status.text}
+          </p>
+        )}
       </form>
 
       {/* ---------- feed ---------- */}
-      <div aria-live="polite" aria-busy={loading} className="mt-2">
+      {supabase && (
+        <p className="mt-4 flex items-center justify-end gap-1.5 text-[14px] text-muted-foreground" aria-live="polite">
+          <span aria-hidden className={cn("inline-block size-2.5 rounded-full", live ? "bg-[#4caf50]" : "bg-[#b9b0a3]")} />
+          {live ? "Live: new posts appear by themselves" : "Connecting…"}
+        </p>
+      )}
+      <div aria-live="polite" aria-busy={loading}>
         {loading && <p className="py-6 text-center text-muted-foreground">Loading the wall…</p>}
         {loadError && (
           <p role="alert" className="py-4 text-destructive">
@@ -360,17 +358,19 @@ export function Wall() {
           {posts.map((p, i) => (
             <li key={p.id} className={cn("rounded-md", freshIds.has(p.id) && "animate-post-in")}>
               <div className="flex gap-3 px-1 py-3.5">
-                <PaintAvatar name={p.author} className="size-12" />
+                <PaintAvatar name={p.author} className="size-11 sm:size-12" />
                 <article className="min-w-0 flex-1">
                   <h3 className="font-hand text-[24px] leading-none font-bold text-fb-blue-ink">{p.author}</h3>
-                  <p className="mt-1 whitespace-pre-wrap break-words text-[18px] leading-snug text-ink">{p.message}</p>
+                  <p className="mt-1 whitespace-pre-wrap break-words text-[17px] leading-snug text-ink sm:text-[18px]">
+                    {p.message}
+                  </p>
                   {isOurPhotoUrl(p.image_url, SUPABASE_URL) && (
                     // eslint-disable-next-line @next/next/no-img-element -- photos come from our public Supabase bucket
                     <img
                       src={p.image_url!}
                       alt={`Photo shared by ${p.author}`}
                       loading="lazy"
-                      className="mt-2.5 max-h-80 max-w-full border-[6px] border-white object-contain shadow-[0_1px_4px_rgba(0,0,0,0.22)]"
+                      className="mt-2.5 max-h-80 max-w-full rounded-md border-[5px] border-white object-contain shadow-[0_1px_4px_rgba(0,0,0,0.22)]"
                     />
                   )}
                   <p className="mt-1 text-[14px] text-muted-foreground">

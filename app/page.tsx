@@ -11,7 +11,7 @@ export default function Home() {
       <WatercolorDefs />
 
       {/* soft background washes */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 hidden overflow-hidden md:block">
         <Wash color="#ffd36b" opacity={0.22} className="absolute top-40 -left-28 h-80 w-96" />
         <Wash color="#8fa6d4" opacity={0.2} shape={1} className="absolute top-[28rem] -right-32 h-96 w-[28rem]" />
       </div>
@@ -46,57 +46,46 @@ export default function Home() {
       </header>
 
       <main className="mx-auto w-full max-w-[1000px] flex-1 px-4 pt-5 pb-10">
-        <div className="flex flex-col gap-7 md:flex-row md:gap-9">
+        <div className="flex flex-col gap-6 md:flex-row md:gap-9">
           {/* ---------- left column ---------- */}
-          <aside className="flex shrink-0 gap-4 md:w-[210px] md:flex-col md:gap-4" aria-label="Profile">
-            <div className="relative size-24 shrink-0 md:size-[210px]">
-              <Image
-                src="/rj-profile.jpg"
-                alt="RJ Raven Lariosa"
-                width={420}
-                height={420}
-                priority
-                sizes="(min-width: 768px) 210px, 96px"
-                className="sketch-border! relative size-full bg-white object-cover p-1 shadow-[0_2px_8px_rgba(59,89,152,0.18)]"
-              />
-            </div>
-
-            <div className="flex min-w-0 flex-1 flex-col gap-4">
-              <div>
-                <h1 className="font-hand text-[38px] leading-[0.95] font-bold text-ink">RJ Raven Lariosa</h1>
-                <nav aria-label="Profile sections" className="mt-2">
-                  <a
-                    href="#wall-heading"
-                    aria-current="page"
-                    className="sketch-focus relative isolate inline-block px-3 py-0.5 text-[18px] text-fb-blue-ink"
-                  >
-                    <Wash color="#8fa6d4" opacity={0.45} shape={2} className="absolute inset-0 -z-10 size-full" />
-                    Wall
-                  </a>
-                </nav>
+          <aside className="shrink-0 md:w-[210px]" aria-label="Profile">
+            <div className="flex items-center gap-4 md:flex-col md:items-start">
+              <div className="relative size-20 shrink-0 sm:size-24 md:size-[210px]">
+                <Image
+                  src="/rj-profile.jpg"
+                  alt="RJ Raven Lariosa"
+                  width={420}
+                  height={420}
+                  priority
+                  sizes="(min-width: 768px) 210px, 96px"
+                  className="sketch-border! relative size-full bg-white object-cover p-1 shadow-[0_2px_8px_rgba(59,89,152,0.18)]"
+                />
               </div>
-
-              <Card className="sketch-border-alt! gap-0 bg-white/45 py-3 shadow-none">
-                <CardHeader className="px-4 pb-1">
-                  <CardTitle className="relative isolate inline-block self-start font-hand text-[28px] font-bold">
-                    <Wash color="#ffd36b" opacity={0.5} shape={2} className="absolute -inset-x-2 bottom-0 -z-10 h-[55%] w-[calc(100%+1rem)]" />
-                    <h2>Information</h2>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="px-4">
-                  <dl className="space-y-2 text-[16px] leading-snug">
-                    <div>
-                      <dt className="text-muted-foreground">Networks:</dt>
-                      <dd className="text-fb-blue-ink">CTU Tuburan Alum</dd>
-                    </div>
-                    <div>
-                      <dt className="text-muted-foreground">Current City:</dt>
-                      <dd className="text-fb-blue-ink">Toledo City, Cebu</dd>
-                    </div>
-                  </dl>
-                </CardContent>
-              </Card>
+              <div className="min-w-0">
+                <h1 className="font-hand text-[32px] leading-[0.95] font-bold text-ink md:text-[38px]">RJ Raven Lariosa</h1>
+              </div>
             </div>
+
+            <Card className="sketch-border-alt! mt-4 gap-0 bg-white/60 py-3 shadow-none">
+              <CardHeader className="px-4 pb-1">
+                <CardTitle className="relative isolate inline-block self-start font-hand text-[26px] font-bold">
+                  <Wash color="#ffd36b" opacity={0.5} shape={2} className="absolute -inset-x-2 bottom-0 -z-10 h-[55%] w-[calc(100%+1rem)]" />
+                  <h2>Information</h2>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="px-4">
+                <dl className="grid gap-x-6 gap-y-2 text-[16px] leading-snug sm:grid-cols-2 md:grid-cols-1">
+                  <div>
+                    <dt className="text-muted-foreground">Networks:</dt>
+                    <dd className="text-fb-blue-ink">CTU Tuburan Alum</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">Current City:</dt>
+                    <dd className="text-fb-blue-ink">Toledo City, Cebu</dd>
+                  </div>
+                </dl>
+              </CardContent>
+            </Card>
           </aside>
 
           {/* ---------- right column ---------- */}
