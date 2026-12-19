@@ -3,7 +3,7 @@
 A 2008 Facebook-style **Wall**, painted in a sketchy watercolor style. Visitors type a message, press **Share**, and it is saved in **Supabase** and shown to everyone, newest first, live.
 
 <!-- LIVE-LINK -->
-**Live demo:** _(link appears here after the first publish)_
+**Live demo:** https://rj-wall.vercel.app
 <!-- /LIVE-LINK -->
 
 ![A posted message](screenshots/02-posted-message.png)
