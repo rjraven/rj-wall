@@ -22,7 +22,10 @@ if not exist "node_modules\" (
   call npm install || goto fail_npm
 )
 
-echo   --- Do this first in your browser ---
+echo   ALREADY HAVE THE rj-wall PROJECT? ^(e.g. running this again^)
+echo   Skip the browser steps - just press any key below.
+echo.
+echo   --- First time only: do this in your browser ---
 echo   1. In Chrome, open https://supabase.com/dashboard
 echo      ^(sign in with GitHub if asked^).
 echo   2. Click "New project".

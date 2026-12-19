@@ -4,6 +4,8 @@ import {
   MAX_MESSAGE,
   charCount,
   isOurPhotoUrl,
+  safeCreditUrl,
+  validateCredit,
   mergePosts,
   normalizeAuthor,
   remaining,
@@ -151,5 +153,39 @@ describe("isOurPhotoUrl", () => {
     expect(isOurPhotoUrl(`${base}/storage/v1/object/public/other/x.png`, base)).toBe(false);
     expect(isOurPhotoUrl(`${base}/storage/v1/object/public/wall-photos/../x.png`, base)).toBe(false);
     expect(isOurPhotoUrl(null, base)).toBe(false);
+  });
+});
+
+describe("safeCreditUrl", () => {
+  it("keeps https links", () => {
+    expect(safeCreditUrl("https://commons.wikimedia.org/wiki/File:X.jpg")).toBe("https://commons.wikimedia.org/wiki/File:X.jpg");
+  });
+  it("drops anything else", () => {
+    expect(safeCreditUrl("javascript:alert(1)")).toBeNull();
+    expect(safeCreditUrl("http://example.com")).toBeNull();
+    expect(safeCreditUrl("not a link")).toBeNull();
+    expect(safeCreditUrl(null)).toBeNull();
+  });
+});
+
+describe("validateCredit", () => {
+  it("allows leaving both empty", () => {
+    expect(validateCredit("", "")).toEqual({ ok: true, credit: null, url: null });
+    expect(validateCredit("   ", "  ")).toEqual({ ok: true, credit: null, url: null });
+  });
+  it("cleans up the credit text", () => {
+    expect(validateCredit("  Juan   Dela Cruz ", "")).toEqual({ ok: true, credit: "Juan Dela Cruz", url: null });
+  });
+  it("accepts an https link, with or without a name", () => {
+    expect(validateCredit("Juan", "https://example.com/photo")).toEqual({ ok: true, credit: "Juan", url: "https://example.com/photo" });
+    expect(validateCredit("", "https://example.com/photo")).toEqual({ ok: true, credit: null, url: "https://example.com/photo" });
+  });
+  it("rejects bad links and long credits", () => {
+    expect(validateCredit("Juan", "javascript:alert(1)").ok).toBe(false);
+    expect(validateCredit("Juan", "http://example.com").ok).toBe(false);
+    expect(validateCredit("Juan", "example.com").ok).toBe(false);
+    expect(validateCredit("Juan", "https://exa mple.com").ok).toBe(false);
+    expect(validateCredit("a".repeat(121), "").ok).toBe(false);
+    expect(validateCredit("a".repeat(120), "").ok).toBe(true);
   });
 });

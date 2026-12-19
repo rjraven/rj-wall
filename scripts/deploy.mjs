@@ -9,10 +9,15 @@ const README = process.argv.includes("--readme");
 const env = { ...process.env, FORCE_COLOR: "0", NO_COLOR: "1" };
 const stripAnsi = (s) => s.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "");
 
+/** Quote one command-line word for cmd.exe / sh (our words are simple: names, ids, flags). */
+const quoteArg = (a) => (/^[A-Za-z0-9_@./:=+-]+$/.test(a) ? a : `"${String(a).replace(/"/g, '""')}"`);
+/** One full command line, so a shell gets no separate argument list (avoids Node's DEP0190 warning). */
+const commandLine = (cmd, args) => [cmd, ...args].map(quoteArg).join(" ");
+
 /** Run a command, show its output live, and also return it as text. */
 function run(cmd, args) {
   return new Promise((resolve) => {
-    const child = spawn(cmd, args, { shell: true, env });
+    const child = spawn(commandLine(cmd, args), { shell: true, env });
     let out = "";
     child.stdout.on("data", (d) => { out += d; process.stdout.write(d); });
     child.stderr.on("data", (d) => { out += d; process.stderr.write(d); });

@@ -8,9 +8,15 @@ import { createInterface } from "node:readline/promises";
 const SB = ["--yes", "supabase@latest"]; // run the Supabase CLI through npx
 const isWin = process.platform === "win32";
 
+/** Quote one command-line word for cmd.exe / sh (our words are simple: names, ids, flags). */
+const quoteArg = (a) => (/^[A-Za-z0-9_@./:=+-]+$/.test(a) ? a : `"${String(a).replace(/"/g, '""')}"`);
+/** One full command line, so a shell gets no separate argument list (avoids Node's DEP0190 warning). */
+const commandLine = (cmd, args) => [cmd, ...args].map(quoteArg).join(" ");
+
 /** Run the Supabase CLI. capture=true keeps the output private (used for keys). */
 function supabase(args, { capture = false } = {}) {
-  const r = spawnSync(isWin ? "npx.cmd" : "npx", [...SB, ...args], {
+  const full = [...SB, ...args];
+  const r = spawnSync(isWin ? commandLine("npx.cmd", full) : "npx", isWin ? [] : full, {
     stdio: capture ? ["inherit", "pipe", "pipe"] : "inherit",
     encoding: "utf8",
     shell: isWin,

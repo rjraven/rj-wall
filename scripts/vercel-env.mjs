@@ -38,8 +38,13 @@ const add = NAMES.filter((n) => !local[n]).map((n) => `${n}=${values[n]}`);
 if (add.length) writeFileSync(".env.local", `${text.replace(/\s*$/, "")}\r\n${add.join("\r\n")}\r\n`);
 if (existsSync(".env.backup.local")) rmSync(".env.backup.local");
 
+/** Quote one command-line word for cmd.exe / sh (our words are simple: names, ids, flags). */
+const quoteArg = (a) => (/^[A-Za-z0-9_@./:=+-]+$/.test(a) ? a : `"${String(a).replace(/"/g, '""')}"`);
+/** One full command line, so a shell gets no separate argument list (avoids Node's DEP0190 warning). */
+const commandLine = (cmd, args) => [cmd, ...args].map(quoteArg).join(" ");
+
 function vercel(args, input) {
-  return spawnSync(isWin ? "vercel.cmd" : "vercel", args, {
+  return spawnSync(isWin ? commandLine("vercel.cmd", args) : "vercel", isWin ? [] : args, {
     input,
     encoding: "utf8",
     shell: isWin,

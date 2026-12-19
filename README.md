@@ -16,6 +16,7 @@ A 2008 Facebook-style **Wall**, painted in a sketchy watercolor style. Visitors 
 - **280-character limit** with a live "N characters remaining" counter. Share is disabled when the box is empty or over the limit. Emoji count as 1, the same as the database.
 - **Live feed** with Supabase Realtime: new posts appear in every open tab without a refresh, never twice.
 - **Photo upload** (optional) to Supabase Storage: public bucket `wall-photos`, images only (JPG, PNG, GIF, WebP), max 5 MB.
+- **Photo credit** (optional): when you add a photo you can type who took it and a link. The credit stays hidden and floats over the photo only while you point at it, tap it, or tab to it.
 - Works on phone and desktop. Keyboard friendly (Tab through everything, **Ctrl+Enter** shares).
 - Look: the 2008 Facebook layout (blue "wall" bar, profile column, Information box) in the same hand-painted style as my [Tic-Tac-Toe](https://github.com/rjraven/rj-tictactoe).
 
@@ -30,7 +31,7 @@ A 2008 Facebook-style **Wall**, painted in a sketchy watercolor style. Visitors 
   | `posts` | ✅ | ✅ (1–280 characters, not blank) | ❌ | ❌ |
   | `wall-photos` bucket | ✅ | ✅ (images only, 5 MB max) | ❌ | ❌ |
 
-  Visitors also cannot pick a post's id or time, and a post's photo link must point to this project's `wall-photos` bucket.
+  Visitors also cannot pick a post's id or time, and a post's photo link must point to this project's `wall-photos` bucket. A photo credit is only allowed on a post with a photo (max 120 characters), and its link must be `https://`.
 - **Secret scan before every push**: `4-publish.bat` and `5-update.bat` run [`scripts/secret-scan.mjs`](scripts/secret-scan.mjs) on every file Git would upload. It stops the upload if it finds anything that looks like a key, token, password, or a `.env` / `.vercel` / `supabase/.temp` file.
 
 All database rules are in [`supabase/migrations/`](supabase/migrations).
@@ -75,7 +76,7 @@ lib/wall.test.ts            unit tests for all of the above
 lib/supabase.ts             Supabase client (public URL + anon key only)
 components/wall.tsx         the composer and live feed
 components/watercolor.tsx   painted washes, pencil lines, avatars
-supabase/migrations/        table + RLS + Realtime, photo bucket + policies, 3 sample posts
+supabase/migrations/        table + RLS + Realtime, photo bucket + policies, 3 sample posts, photo credits
 scripts/secret-scan.mjs     the pre-push secret scan (+ tests)
 screenshots/                01-empty-box, 02-posted-message, 03-live-feed, 04-photo-post
 ```

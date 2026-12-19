@@ -81,6 +81,10 @@ export interface Post {
   message: string;
   image_url: string | null;
   created_at: string;
+  /** Photo credit, e.g. "Jomarliponphoto · CC BY-SA 4.0". Only the site owner sets it. */
+  image_credit?: string | null;
+  /** The photo's source page. */
+  image_credit_url?: string | null;
 }
 
 /**
@@ -100,4 +104,41 @@ export function isOurPhotoUrl(url: string | null | undefined, supabaseUrl: strin
   if (!url || !supabaseUrl) return false;
   const base = `${supabaseUrl.replace(/\/+$/, "")}/storage/v1/object/public/wall-photos/`;
   return url.startsWith(base) && !url.slice(base.length).includes("..");
+}
+
+export const MAX_CREDIT = 120;
+export const MAX_CREDIT_URL = 300;
+
+export type CreditResult =
+  | { ok: true; credit: string | null; url: string | null }
+  | { ok: false; error: string };
+
+/**
+ * Optional photo credit typed by the visitor. Both parts may be left empty.
+ * The link must be a full https:// address.
+ */
+export function validateCredit(rawCredit: string, rawUrl: string): CreditResult {
+  const credit = rawCredit.replace(/\s+/g, " ").trim();
+  const urlText = rawUrl.trim();
+  if (charCount(credit) > MAX_CREDIT) {
+    return { ok: false, error: `The photo credit can be at most ${MAX_CREDIT} characters.` };
+  }
+  if (!urlText) return { ok: true, credit: credit || null, url: null };
+  if (urlText.length > MAX_CREDIT_URL || /[\s<>"]/.test(urlText)) {
+    return { ok: false, error: "The credit link doesn't look right. Use a full https:// link." };
+  }
+  const url = safeCreditUrl(urlText);
+  if (!url) return { ok: false, error: "The credit link must start with https://" };
+  return { ok: true, credit: credit || null, url };
+}
+
+/** A credit link is only used if it is a plain https:// address. */
+export function safeCreditUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" ? u.href : null;
+  } catch {
+    return null;
+  }
 }

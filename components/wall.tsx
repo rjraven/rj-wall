@@ -13,6 +13,10 @@ import {
   IMAGE_TYPES,
   MAX_AUTHOR,
   isOurPhotoUrl,
+  safeCreditUrl,
+  validateCredit,
+  MAX_CREDIT,
+  MAX_CREDIT_URL,
   mergePosts,
   normalizeAuthor,
   remaining,
@@ -24,7 +28,8 @@ import {
 import { cn } from "@/lib/utils";
 
 const NAME_KEY = "rj-wall-name";
-const COLUMNS = "id, author, message, image_url, created_at";
+const BASIC_COLUMNS = "id, author, message, image_url, created_at";
+const COLUMNS = `${BASIC_COLUMNS}, image_credit, image_credit_url`;
 
 function loadName(): string {
   try {
@@ -46,6 +51,7 @@ type Status = { kind: "idle" } | { kind: "error"; text: string } | { kind: "ok";
 export function Wall() {
   const supabase = getSupabase();
   const [posts, setPosts] = useState<Post[]>([]);
+  const columnsRef = useRef(COLUMNS);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [live, setLive] = useState(false);
@@ -55,13 +61,15 @@ export function Wall() {
   const [author, setAuthor] = useState(DEFAULT_AUTHOR);
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [credit, setCredit] = useState("");
+  const [creditUrl, setCreditUrl] = useState("");
   const [sharing, setSharing] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [now, setNow] = useState<Date | null>(null); // set in the browser only
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const ids = { msg: useId(), name: useId(), count: useId(), photo: useId() };
+  const ids = { msg: useId(), name: useId(), count: useId(), photo: useId(), credit: useId(), creditUrl: useId(), creditHint: useId() };
 
   const left = remaining(message);
   const check = validateMessage(message);
@@ -95,16 +103,19 @@ export function Wall() {
 
   const fetchPosts = useCallback(async () => {
     if (!supabase) return;
-    const { data, error } = await supabase
-      .from("posts")
-      .select(COLUMNS)
-      .order("created_at", { ascending: false })
-      .limit(FEED_LIMIT);
+    const load = (columns: string) =>
+      supabase.from("posts").select(columns).order("created_at", { ascending: false }).limit(FEED_LIMIT);
+    let { data, error } = await load(columnsRef.current);
+    // Older database without the photo-credit columns: carry on without them.
+    if (error && columnsRef.current !== BASIC_COLUMNS) {
+      columnsRef.current = BASIC_COLUMNS;
+      ({ data, error } = await load(BASIC_COLUMNS));
+    }
     if (error) {
       setLoadError("Could not load the wall. Please refresh the page.");
     } else {
       setLoadError(null);
-      setPosts((current) => mergePosts(current, (data ?? []) as Post[]));
+      setPosts((current) => mergePosts(current, (data ?? []) as unknown as Post[]));
     }
     setLoading(false);
   }, [supabase]);
@@ -158,6 +169,8 @@ export function Wall() {
 
   function removePhoto() {
     setPhoto(null);
+    setCredit("");
+    setCreditUrl("");
     if (fileRef.current) fileRef.current.value = "";
   }
 
@@ -168,6 +181,11 @@ export function Wall() {
     const msg = validateMessage(message);
     if (!msg.ok) {
       setStatus({ kind: "error", text: msg.error });
+      return;
+    }
+    const photoCredit = photo ? validateCredit(credit, creditUrl) : null;
+    if (photoCredit && !photoCredit.ok) {
+      setStatus({ kind: "error", text: photoCredit.error });
       return;
     }
     const name = normalizeAuthor(author);
@@ -187,11 +205,18 @@ export function Wall() {
       }
       const { data, error } = await supabase
         .from("posts")
-        .insert({ author: name, message: msg.value, image_url })
-        .select(COLUMNS)
+        .insert({
+          author: name,
+          message: msg.value,
+          image_url,
+          // Optional credit, only sent when the visitor typed one (and only with a photo).
+          ...(image_url && photoCredit?.ok && photoCredit.credit ? { image_credit: photoCredit.credit } : {}),
+          ...(image_url && photoCredit?.ok && photoCredit.url ? { image_credit_url: photoCredit.url } : {}),
+        })
+        .select(columnsRef.current)
         .single();
       if (error || !data) throw new Error("Your post could not be shared. Please try again.");
-      addPosts([data as Post], true);
+      addPosts([data as unknown as Post], true);
       setMessage("");
       removePhoto();
       setAuthor(name);
@@ -258,20 +283,59 @@ export function Wall() {
         </p>
 
         {photoPreview && (
-          <div className="mt-2 flex items-start gap-3">
-            {/* eslint-disable-next-line @next/next/no-img-element -- local preview of the chosen file */}
-            <img
-              src={photoPreview}
-              alt="Selected photo preview"
-              className="max-h-28 max-w-40 rounded-md border-4 border-white object-contain shadow-[0_1px_3px_rgba(0,0,0,0.25)]"
-            />
-            <button
-              type="button"
-              onClick={removePhoto}
-              className="sketch-focus text-[15px] text-fb-blue-ink underline decoration-fb-blue-light underline-offset-4"
-            >
-              Remove photo
-            </button>
+          <div className="mt-2 space-y-2.5">
+            <div className="flex items-start gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element -- local preview of the chosen file */}
+              <img
+                src={photoPreview}
+                alt="Selected photo preview"
+                className="max-h-28 max-w-40 rounded-md border-4 border-white object-contain shadow-[0_1px_3px_rgba(0,0,0,0.25)]"
+              />
+              <button
+                type="button"
+                onClick={removePhoto}
+                className="sketch-focus text-[15px] text-fb-blue-ink underline decoration-fb-blue-light underline-offset-4"
+              >
+                Remove photo
+              </button>
+            </div>
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              <div>
+                <label htmlFor={ids.credit} className="text-[15px] text-muted-foreground">
+                  Photo credit <span className="text-[13px]">(optional)</span>
+                </label>
+                <Input
+                  id={ids.credit}
+                  value={credit}
+                  maxLength={MAX_CREDIT}
+                  onChange={(e) => setCredit(e.target.value)}
+                  placeholder="Who took it? e.g. Juan Dela Cruz"
+                  aria-describedby={ids.creditHint}
+                  autoComplete="off"
+                  className="sketch-border-thin! h-10 w-full bg-white/80 px-2.5 text-[16px] shadow-none focus-visible:border-fb-blue focus-visible:ring-0 md:text-[16px] mt-1 placeholder:text-[#9a9083]"
+                />
+              </div>
+              <div>
+                <label htmlFor={ids.creditUrl} className="text-[15px] text-muted-foreground">
+                  Credit link <span className="text-[13px]">(optional)</span>
+                </label>
+                <Input
+                  id={ids.creditUrl}
+                  type="url"
+                  inputMode="url"
+                  value={creditUrl}
+                  maxLength={MAX_CREDIT_URL}
+                  onChange={(e) => setCreditUrl(e.target.value)}
+                  placeholder="https://…"
+                  aria-describedby={ids.creditHint}
+                  autoComplete="off"
+                  className="sketch-border-thin! h-10 w-full bg-white/80 px-2.5 text-[16px] shadow-none focus-visible:border-fb-blue focus-visible:ring-0 md:text-[16px] mt-1 placeholder:text-[#9a9083]"
+                />
+              </div>
+            </div>
+            <p id={ids.creditHint} className="text-[13px] text-muted-foreground">
+              The credit stays hidden and shows only when someone points at or taps the photo.
+            </p>
           </div>
         )}
 
@@ -364,15 +428,7 @@ export function Wall() {
                   <p className="mt-1 whitespace-pre-wrap break-words text-[17px] leading-snug text-ink sm:text-[18px]">
                     {p.message}
                   </p>
-                  {isOurPhotoUrl(p.image_url, SUPABASE_URL) && (
-                    // eslint-disable-next-line @next/next/no-img-element -- photos come from our public Supabase bucket
-                    <img
-                      src={p.image_url!}
-                      alt={`Photo shared by ${p.author}`}
-                      loading="lazy"
-                      className="mt-2.5 max-h-80 max-w-full rounded-md border-[5px] border-white object-contain shadow-[0_1px_4px_rgba(0,0,0,0.22)]"
-                    />
-                  )}
+                  {isOurPhotoUrl(p.image_url, SUPABASE_URL) && <PostPhoto post={p} />}
                   <p className="mt-1 text-[14px] text-muted-foreground">
                     <time dateTime={p.created_at} title={new Date(p.created_at).toLocaleString()}>
                       {now ? timeAgo(p.created_at, now) : ""}
@@ -386,5 +442,66 @@ export function Wall() {
         </ol>
       </div>
     </section>
+  );
+}
+
+/**
+ * A post's photo. If the photo has a credit, it floats over the photo only while you
+ * point at it, tap it, or tab to it, and goes away again when you move off.
+ */
+function PostPhoto({ post }: { post: Post }) {
+  const [open, setOpen] = useState(false);
+  const link = safeCreditUrl(post.image_credit_url);
+  const credit = post.image_credit?.trim() || (link ? "source" : "");
+  const photo = (
+    // eslint-disable-next-line @next/next/no-img-element -- photos come from our public Supabase bucket
+    <img
+      src={post.image_url!}
+      alt={`Photo shared by ${post.author}`}
+      loading="lazy"
+      className={cn(
+        "max-h-80 max-w-full rounded-md border-[5px] border-white object-contain shadow-[0_1px_4px_rgba(0,0,0,0.22)]",
+        credit ? "block" : "mt-2.5",
+      )}
+    />
+  );
+  if (!credit) return photo;
+
+  return (
+    <figure
+      tabIndex={0}
+      aria-label={`Photo shared by ${post.author}. Show photo credit`}
+      className="group relative mt-2.5 w-fit max-w-full rounded-md outline-none sketch-focus"
+      onClick={() => setOpen((o) => !o)}
+      onMouseLeave={() => setOpen(false)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
+      }}
+    >
+      {photo}
+      <figcaption
+        className={cn(
+          "pointer-events-none invisible absolute bottom-[9px] left-[9px] max-w-[calc(100%-18px)] rounded-md bg-[rgba(30,36,46,0.8)] px-2 py-1 text-[13px] leading-tight text-white opacity-0 shadow-sm transition-[opacity,visibility] duration-150",
+          "group-hover:pointer-events-auto group-hover:visible group-hover:opacity-100",
+          "group-focus-within:pointer-events-auto group-focus-within:visible group-focus-within:opacity-100",
+          open && "pointer-events-auto visible opacity-100",
+        )}
+      >
+        Photo:{" "}
+        {link ? (
+          <a
+            href={link}
+            target="_blank"
+            rel="noopener noreferrer nofollow ugc"
+            className="underline decoration-white/60 underline-offset-2 hover:decoration-white"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {credit}
+          </a>
+        ) : (
+          credit
+        )}
+      </figcaption>
+    </figure>
   );
 }
